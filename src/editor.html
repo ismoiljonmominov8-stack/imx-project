@@ -71,7 +71,7 @@ main{display:grid;grid-template-columns:260px minmax(0,1fr) 380px;min-height:0}
 #boxov{position:absolute;overflow:hidden;border-radius:10px}
 .tbox{position:absolute;box-sizing:border-box;border:2px dashed var(--gold-hi);background:rgba(240,200,90,.07);cursor:move;touch-action:none}
 .tbox:hover,.tbox.on{border-style:solid;background:rgba(240,200,90,.16)}
-.tbox .rz{position:absolute;right:-1px;bottom:-1px;width:16px;height:16px;background:var(--gold-hi);border-radius:4px 0 6px 0;cursor:nwse-resize}
+.tbox .rz{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;background:var(--gold-hi);border-radius:4px 0 6px 0;cursor:nwse-resize}
 .btn.on{background:var(--gold);color:#111}
 #cv{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .tbar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
@@ -157,6 +157,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
       <div class="stagebar">
         <h2 id="stageTitle"></h2><div class="sp"></div>
         <button class="btn small" id="moveBtn"></button>
+        <span id="slideNav" hidden><button class="btn small" id="slidePrev">◀</button> <b id="slideLbl" class="note"></b> <button class="btn small" id="slideNext">▶</button></span>
         <button class="btn small" id="resetBoxBtn" data-t="resetBox" hidden></button>
         <button class="btn small" id="replayBtn" data-t="replay"></button>
         <button class="btn small" id="fullBtn" data-t="full"></button>
@@ -245,22 +246,22 @@ let ui='uz';
 /* labels for the Morph templates (24-33) */
 Object.assign(UI.uz,{subtitle:'Kichik sarlavha',logo:'Logotip (ixtiyoriy)',left:'Chap matn (kompaniya)',right:'O\'ng matn (taqdimotchi)',chip:'Yorliq so\'zi',line1:'1-qator',line2:'2-qator',contact1:'Aloqa 1',contact2:'Aloqa 2',
   word:'Qadam so\'zi',steps:'Qadamlar',tipWord:'Maslahat so\'zi',tip:'Maslahat',parts:'Bo\'laklar',cards:'Kartalar',fix:'Tuzatish',fixWord:'Tuzatish sarlavhasi',tag:'Yorliq so\'zi',col1:'1-ustun',col2:'2-ustun',
-  morphNote:'Bu sahifa PowerPoint shakllaridan yasaladi va {n} ta slaydga bo\'linadi: ular orasida Morph o\'tishi ishlaydi (PowerPoint 2019 / 365; eski versiyalarda oddiy so\'nish). Matn va shakllar PowerPoint\'da tahrirlanadi. Bandlar sonini quyida o\'zgartiring.',
+  morphNote:'Bu sahifa PowerPoint shakllaridan yasaladi va {n} ta slaydga bo\'linadi: ular orasida Morph o\'tishi ishlaydi (PowerPoint 2019 / 365; eski versiyalarda oddiy so\'nish). Matn joyi va oʻlchamini shu yerda «✥ Matn joyini oʻzgartirish» tugmasi bilan oʻzgartiring. Bandlar sonini quyida o\'zgartiring.',
   madeShapes:'Tayyor! Slide Show (F5) da sichqoncha bosilganda Morph o\'tishlari ishlaydi.'});
 Object.assign(UI.ru,{subtitle:'Подзаголовок',logo:'Логотип (необязательно)',left:'Текст слева (компания)',right:'Текст справа (докладчик)',chip:'Слово на ярлыке',line1:'Строка 1',line2:'Строка 2',contact1:'Контакты 1',contact2:'Контакты 2',
   word:'Слово «шаг»',steps:'Шаги',tipWord:'Слово «совет»',tip:'Совет',parts:'Части',cards:'Карточки',fix:'Как исправить',fixWord:'Заголовок «исправление»',tag:'Слово на ярлыке',col1:'Колонка 1',col2:'Колонка 2',
-  morphNote:'Эта страница строится из фигур PowerPoint и делится на {n} слайд(ов) с переходом «Трансформация» (Morph, PowerPoint 2019 / 365; в старых версиях — плавное исчезание). Текст и фигуры редактируются в PowerPoint. Количество пунктов меняется ниже.',
+  morphNote:'Эта страница строится из фигур PowerPoint и делится на {n} слайд(ов) с переходом «Трансформация» (Morph, PowerPoint 2019 / 365; в старых версиях — плавное исчезание). Положение и размер текста меняйте здесь кнопкой «✥ Двигать текст». Количество пунктов меняется ниже.',
   madeShapes:'Готово! В режиме показа (F5) переходы Morph идут по щелчку.'});
 Object.assign(UI.en,{subtitle:'Subtitle',logo:'Logo (optional)',left:'Left text (company)',right:'Right text (presenter)',chip:'Tag word',line1:'Line 1',line2:'Line 2',contact1:'Contacts 1',contact2:'Contacts 2',
   word:'"Step" word',steps:'Steps',tipWord:'"Tip" word',tip:'Tip',parts:'Parts',cards:'Cards',fix:'How to fix',fixWord:'"Fix" heading',tag:'Tag word',col1:'Column 1',col2:'Column 2',
-  morphNote:'This page is built from PowerPoint shapes and becomes {n} slides with Morph transitions between them (PowerPoint 2019 / 365; older versions show a fade). Text and shapes stay editable in PowerPoint. Change the number of items below.',
+  morphNote:'This page is built from PowerPoint shapes and becomes {n} slides with Morph transitions between them (PowerPoint 2019 / 365; older versions show a fade). Move and resize the text here with the “✥ Move text” button. Change the number of items below.',
   madeShapes:'Done! In Slide Show (F5) the Morph transitions play on each click.'});
 Object.assign(UI.uz,{changeImg:'Rasmni almashtirish',imgVis:'Koʻrinishi',imgZoom:'Kattalashtirish',imgX:'Chap ↔ oʻng',imgY:'Yuqori ↕ past',imgReset:'Asl holiga qaytarish',badImg:'Bu rasmni ochib boʻlmadi'});
 Object.assign(UI.ru,{changeImg:'Заменить картинку',imgVis:'Видимость',imgZoom:'Увеличение',imgX:'Влево ↔ вправо',imgY:'Вверх ↕ вниз',imgReset:'Сбросить',badImg:'Не удалось открыть картинку'});
 Object.assign(UI.en,{changeImg:'Change picture',imgVis:'Visibility',imgZoom:'Zoom',imgX:'Left ↔ right',imgY:'Up ↕ down',imgReset:'Reset',badImg:'This picture could not be opened'});
-Object.assign(UI.uz,{moveTxt:'✥ Matn joyini oʻzgartirish',moveDone:'✓ Tayyor',resetBox:'Joyini tiklash',noBox:'Bu sahifada matn joyini PowerPoint’da oʻzgartiring',addImg:'+ Rasm yoki video',headPt:'Sarlavha oʻlchami (pt)',bodyPt:'Matn oʻlchami (pt)',fitTxt:'Matn joyiga sigʻmasa',fitYes:'Avtomatik kichraytirish',fitNo:'Oʻlchamni saqlash',bigVideo:'Video juda katta (150 MB dan oshmasin)'});
-Object.assign(UI.ru,{moveTxt:'✥ Двигать текст',moveDone:'✓ Готово',resetBox:'Сбросить положение',noBox:'На этой странице положение текста меняется в PowerPoint',addImg:'+ Фото или видео',headPt:'Размер заголовка (pt)',bodyPt:'Размер текста (pt)',fitTxt:'Если текст не помещается',fitYes:'Уменьшать автоматически',fitNo:'Сохранять размер',bigVideo:'Видео слишком большое (не более 150 МБ)'});
-Object.assign(UI.en,{moveTxt:'✥ Move text',moveDone:'✓ Done',resetBox:'Reset positions',noBox:'On this page, move the text in PowerPoint',addImg:'+ Picture or video',headPt:'Heading size (pt)',bodyPt:'Text size (pt)',fitTxt:'If text does not fit',fitYes:'Shrink automatically',fitNo:'Keep the size',bigVideo:'The video is too big (150 MB max)'});
+Object.assign(UI.uz,{moveTxt:'✥ Matn joyini oʻzgartirish',moveDone:'✓ Tayyor',resetBox:'Joyini tiklash',addImg:'+ Rasm yoki video',headPt:'Sarlavha oʻlchami (pt)',bodyPt:'Matn oʻlchami (pt)',fitTxt:'Matn joyiga sigʻmasa',fitYes:'Avtomatik kichraytirish',fitNo:'Oʻlchamni saqlash',bigVideo:'Video juda katta (150 MB dan oshmasin)'});
+Object.assign(UI.ru,{moveTxt:'✥ Двигать текст',moveDone:'✓ Готово',resetBox:'Сбросить положение',addImg:'+ Фото или видео',headPt:'Размер заголовка (pt)',bodyPt:'Размер текста (pt)',fitTxt:'Если текст не помещается',fitYes:'Уменьшать автоматически',fitNo:'Сохранять размер',bigVideo:'Видео слишком большое (не более 150 МБ)'});
+Object.assign(UI.en,{moveTxt:'✥ Move text',moveDone:'✓ Done',resetBox:'Reset positions',addImg:'+ Picture or video',headPt:'Heading size (pt)',bodyPt:'Text size (pt)',fitTxt:'If text does not fit',fitYes:'Shrink automatically',fitNo:'Keep the size',bigVideo:'The video is too big (150 MB max)'});
 Object.assign(UI.uz,{vidMode:'Videolar PowerPoint\'da',vidGif:'GIF — doim oʻzi takrorlanadi',vidVideo:'Video — yuqori sifat'});
 Object.assign(UI.ru,{vidMode:'Видео в PowerPoint',vidGif:'GIF — всегда повторяется само',vidVideo:'Видео — высокое качество'});
 Object.assign(UI.en,{vidMode:'Videos in PowerPoint',vidGif:'GIF — always loops by itself',vidVideo:'Video — high quality'});
@@ -307,7 +308,7 @@ async function addImage(file){const id=uid();
 /* theme for one page: deck values, with the page's own overrides on top */
 function themeFor(p){const T={...S.theme};if(p&&p.ov)for(const k in p.ov)if(p.ov[k]!==''&&p.ov[k]!=null)T[k]=p.ov[k];
   const images={};for(const id in S.images){const o=imgObj(id);if(o){o._fit=(S.imgSet||{})[id]||null;images[id]=o}}
-  return{...T,box:p&&p.box||null,bgVis:(+T.bgVis||0)/100,bgImg:imgObj(T.bgImg),bgImgId:T.bgImg&&images[T.bgImg]?T.bgImg:'',images}}
+  return{...T,box:p&&p.box||null,mbox:p&&p.mbox||null,bgVis:(+T.bgVis||0)/100,bgImg:imgObj(T.bgImg),bgImgId:T.bgImg&&images[T.bgImg]?T.bgImg:'',images}}
 
 /* ---------- small helpers ---------- */
 let toastT=0;
@@ -326,6 +327,8 @@ function draw(){const p=curPage()||S.pages[0];if(!p){ctx.save();ctx.fillStyle='#
   let tt=hold?dur:Math.min(el,dur);
   /* while editing an item of a multi-slide Morph page, show the slide that item belongs to */
   if(hold&&st.kind==='morph'&&focusItem!=null){try{tt=IMXMorph.timeAtSlide(p.style,p.f,themeFor(p),focusItem)}catch(_){}}
+  /* while moving text on a Morph page, show the chosen slide of that page */
+  if(boxMode&&st.kind==='morph'){try{tt=IMXMorph.timeOfSlide(p.style,p.f,themeFor(p),boxSlideOf(p))}catch(_){}}
   try{ST.render(ctx,p.style,p.f,tt,themeFor(p))}catch(e){console.error(e)}
   $('tbar').style.width=(Math.min(1,tt/dur)*100)+'%'}
 (function loop(){draw();if(typeof syncOverlay==='function')syncOverlay();requestAnimationFrame(loop)})();
@@ -340,22 +343,32 @@ new ResizeObserver(sizeCanvas).observe($('fitbox'));
    Each text box of the page shows as a dashed frame: drag it to move, drag its corner to resize.
    Positions are kept per page in p.box ({slot index:{x,y,w,h}} in 1600×900 canvas units)
    and are used both by the preview and by the PowerPoint file. */
-var boxMode=false,drag=null,boxSig='';
+var boxMode=false,drag=null,boxSig='',boxSlide=null;
 var ov=document.createElement('div');ov.id='boxov';ov.hidden=true;$('fitbox').appendChild(ov);
-function boxSlots(p){return p&&ST.S[p.style].kind!=='morph'?ST.slotsOf(p.style,p.f,p.box):[]}
+const isMorph=p=>p&&ST.S[p.style].kind==='morph';
+function morphSlides(p,T){return IMXMorph.slidesFor(p.style,p.f,T||themeFor(p))}
+/* which slide of a Morph page is being edited (default: the last one) */
+function boxSlideOf(p){const n=morphSlides(p).length;return boxSlide==null?n-1:Math.max(0,Math.min(n-1,boxSlide))}
+function boxSlots(p){if(!p)return[];if(!isMorph(p))return ST.slotsOf(p.style,p.f,p.box);
+  const k=boxSlideOf(p),s=morphSlides(p)[k];if(!s)return[];
+  return s.els.filter(e=>e.t==='text'&&String(e.tx||'').trim()).map(e=>({idx:k+':'+e.n,x:e.x,y:e.y,w:e.w,h:e.h,text:e.tx}))}
+function slideNav(){const p=curPage(),on=boxMode&&isMorph(p);$('slideNav').hidden=!on;if(!on)return;
+  const n=morphSlides(p).length;$('slideLbl').textContent=(boxSlideOf(p)+1)+' / '+n}
+$('slidePrev').onclick=()=>{const p=curPage();if(!p)return;boxSlide=Math.max(0,boxSlideOf(p)-1);boxSig='';slideNav()};
+$('slideNext').onclick=()=>{const p=curPage();if(!p)return;boxSlide=boxSlideOf(p)+1;boxSlide=boxSlideOf(p);boxSig='';slideNav()};
 function moveLabel(){$('moveBtn').textContent=t(boxMode?'moveDone':'moveTxt');$('moveBtn').classList.toggle('on',boxMode);$('resetBoxBtn').hidden=!boxMode}
-function syncOverlay(){if(!ov)return;const p=curPage();if(!boxMode||!p||drag){if(!boxMode||!p)ov.hidden=true;return}
+function syncOverlay(){if(!ov)return;const p=curPage();slideNav();if(!boxMode||!p||drag){if(!boxMode||!p)ov.hidden=true;return}
   if(!hold)showEnd();
   const fb=$('fitbox').getBoundingClientRect(),r=cv.getBoundingClientRect(),k=r.width/1600,sl=boxSlots(p);
   const sig=p.id+'|'+r.width+'|'+(r.left-fb.left)+'|'+(r.top-fb.top)+'|'+sl.map(s=>[s.idx,s.x,s.y,s.w,s.h].join(',')).join(';');
   ov.hidden=false;if(sig===boxSig)return;boxSig=sig;
   Object.assign(ov.style,{left:(r.left-fb.left)+'px',top:(r.top-fb.top)+'px',width:r.width+'px',height:r.height+'px'});
   ov.innerHTML='';sl.forEach(s=>{const d=document.createElement('div');d.className='tbox';d.dataset.i=s.idx;d.title=String(s.text).slice(0,60);
-    Object.assign(d.style,{left:s.x*k+'px',top:s.y*k+'px',width:s.w*k+'px',height:s.h*k+'px'});d.innerHTML='<i class="rz"></i>';ov.appendChild(d)})}
-$('moveBtn').onclick=()=>{const p=curPage();if(boxMode){boxMode=false}else{if(!p)return;if(ST.S[p.style].kind==='morph'){toast(t('noBox'));return}boxMode=true;showEnd()}boxSig='';moveLabel();syncOverlay()};
-$('resetBoxBtn').onclick=()=>{const p=curPage();if(p&&p.box){delete p.box;boxSig='';changed(true)}};
+    Object.assign(d.style,{left:s.x*k+'px',top:s.y*k+'px',width:s.w*k+'px',height:s.h*k+'px'});d.innerHTML=s.w*k>36&&s.h*k>22?'<i class="rz"></i>':'';ov.appendChild(d)})}
+$('moveBtn').onclick=()=>{const p=curPage();if(boxMode){boxMode=false}else{if(!p)return;boxMode=true;boxSlide=null;showEnd()}boxSig='';moveLabel();slideNav();syncOverlay()};
+$('resetBoxBtn').onclick=()=>{const p=curPage();if(p&&(p.box||p.mbox)){delete p.box;delete p.mbox;boxSig='';changed(true)}};
 ov.addEventListener('pointerdown',e=>{const d=e.target.closest('.tbox'),p=curPage();if(!d||!p)return;e.preventDefault();
-  const k=cv.getBoundingClientRect().width/1600,s=boxSlots(p).find(q=>q.idx===+d.dataset.i);if(!s)return;
+  const k=cv.getBoundingClientRect().width/1600,s=boxSlots(p).find(q=>String(q.idx)===d.dataset.i);if(!s)return;
   ov.querySelectorAll('.tbox.on').forEach(q=>q.classList.remove('on'));d.classList.add('on');
   drag={d,p,i:s.idx,k,mx:e.clientX,my:e.clientY,b:{x:s.x,y:s.y,w:s.w,h:s.h},rz:e.target.classList.contains('rz')};d.setPointerCapture(e.pointerId)});
 ov.addEventListener('pointermove',e=>{if(!drag)return;const{d,k,b}=drag,dx=(e.clientX-drag.mx)/k,dy=(e.clientY-drag.my)/k;let n;
@@ -363,8 +376,12 @@ ov.addEventListener('pointermove',e=>{if(!drag)return;const{d,k,b}=drag,dx=(e.cl
   else n={x:Math.max(-b.w+40,Math.min(1560,b.x+dx)),y:Math.max(-b.h+30,Math.min(870,b.y+dy)),w:b.w,h:b.h};
   n={x:Math.round(n.x),y:Math.round(n.y),w:Math.round(n.w),h:Math.round(n.h)};drag.n=n;
   Object.assign(d.style,{left:n.x*k+'px',top:n.y*k+'px',width:n.w*k+'px',height:n.h*k+'px'});
-  drag.p.box={...(drag.p.box||{}),[drag.i]:n}});
-const endDrag=()=>{if(!drag)return;const moved=!!drag.n;drag=null;boxSig='';if(moved)changed(true)};
+  if(isMorph(drag.p))drag.p.mbox={...(drag.p.mbox||{}),[drag.i]:n};else drag.p.box={...(drag.p.box||{}),[drag.i]:n}});
+const endDrag=()=>{if(!drag)return;const{p,i,n}=drag;drag=null;boxSig='';if(!n)return;
+  /* Morph pages: a box that stands still across several slides moves on all of them, so it does not jump during the Morph */
+  if(isMorph(p)){const [k,name]=String(i).split(/:(.*)/),T0={...themeFor(p),mbox:null},sl=morphSlides(p,T0),src=(sl[+k]?.els||[]).find(e=>e.n===name);
+    if(src)sl.forEach((s,j)=>{const e=s.els.find(q=>q.n===name&&q.t==='text');if(e&&e.x===src.x&&e.y===src.y&&e.w===src.w&&e.h===src.h)p.mbox[j+':'+name]={...n}})}
+  changed(true)};
 ov.addEventListener('pointerup',endDrag);ov.addEventListener('pointercancel',endDrag);
 
 /* ---------- page list ---------- */
