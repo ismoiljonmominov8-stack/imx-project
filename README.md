@@ -14,7 +14,9 @@ IMX builds animated presentations in the browser and saves them as **PowerPoint 
 
 **Videos:** any picture place also takes a video (MP4 is best; WebM and MOV are converted to MP4 when the file is created). It plays by itself, muted and looping, in the preview and in Slide Show. On the Morph templates (24–33) it is a real PowerPoint video; on styles 9–23 the video is placed as a real PowerPoint video exactly where the picture ends up, after the page animation. Videos are saved inside the `.imx.json` project.
 
-**Text size:** Design → *Heading size (pt)* and *Text size (pt)* take any number from 6 to 200, like Word. *If text does not fit* chooses between shrinking it to fit its box or keeping the exact size. Each page can have its own sizes in the *Look* tab.
+**Text size:** Design → *Heading size (pt)* and *Text size (pt)* take any number from 6 to 4000 (the largest size PowerPoint allows). *If text does not fit* chooses between shrinking it to fit its box or keeping the exact size. Each page can have its own sizes in the *Look* tab.
+
+**Moving text:** press **✥ Move text** above the preview. Every text box of the page shows as a dashed frame: drag it to move it, drag its yellow corner to make it bigger or smaller. A bigger box lets big text stay big when *Shrink automatically* is on. **Reset positions** puts the page's boxes back. The PowerPoint file uses the same positions. (Morph templates 24–33: move the text in PowerPoint.)
 
 **Save** keeps a `.imx.json` project you can **Open** later to keep editing.
 
