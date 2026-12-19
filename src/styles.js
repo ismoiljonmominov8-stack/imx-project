@@ -429,11 +429,12 @@ function drawSlot(s,t,T,effect='fade',speed='normal'){if(!s.text)return;const d=
 const ORDER=['split','points','puzzle','gallery','domino','stats','balance','blinds','spotlight','tree','device','quiz','glass','kinetic','flap'];
 function durOf(st,f){return st.durFor?st.durFor(f):st.dur}
 /* the text boxes of a page, with its own values filled in */
-function slotsOf(id,f){return (S[id].slots(f)||[]).filter(s=>String(s.text||'').trim())}
+/* box: the page's own positions for its text boxes ({index:{x,y,w,h}}), set by dragging in the editor */
+function slotsOf(id,f,box){return (S[id].slots(f)||[]).map((s,i)=>{const b=box&&box[i];if(b)s={...s,x:+b.x,y:+b.y,w:+b.w,h:+b.h};s.idx=i;return s}).filter(s=>String(s.text||'').trim())}
 /* draws one frame: background animation, plus (optionally) the text as PowerPoint will show it */
 function render(ctx,id,f,t,T,{text=true}={}){x=ctx;setTheme(T);const st=S[id],m=ratios(T).head;
   ctx.save();ctx.clearRect(0,0,W,H);st.draw(t,f,m);
-  if(text)slotsOf(id,f).forEach(s=>drawSlot(s,t,T,T.effect,T.speed));ctx.restore()}
+  if(text)slotsOf(id,f,T.box).forEach(s=>drawSlot(s,t,T,T.effect,T.speed));ctx.restore()}
 function fitFor(ctx,s,T){x=ctx;setTheme(T);return fitSlot(s,T)}
 /* picture places of a page in their final position (videos are placed there as real PowerPoint videos) */
 function mediaOf(id,f){return S[id].media?S[id].media(f).filter(m=>m.img):[]}

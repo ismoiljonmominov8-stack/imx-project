@@ -151,7 +151,7 @@ function videoPicXML(id,o,mrid,vrid,prid){const f=o.fit||{z:1,x:.5,y:.5};
 
 /* ---------- one slide ---------- */
 function textShape(id,s,fit,color,T,lang){
-  const sz=Math.max(800,Math.round(fit.size*.6*100)),spc=fit.spc?Math.round(fit.spc*.6*100):0,algn={l:'l',c:'ctr',r:'r'}[s.align||'l'],anchor={t:'t',m:'ctr',b:'b'}[s.valign||'t'];
+  const sz=Math.min(400000,Math.max(800,Math.round(fit.size*.6*100))),spc=fit.spc?Math.round(fit.spc*.6*100):0,algn={l:'l',c:'ctr',r:'r'}[s.align||'l'],anchor={t:'t',m:'ctr',b:'b'}[s.valign||'t'];
   const rot=s.rot?` rot="${Math.round(s.rot*60000)}"`:'',shadow=color.toUpperCase().startsWith('#2')?'':'<a:effectLst><a:outerShdw blurRad="63500" dist="19050" dir="5400000" algn="t" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="55000"/></a:srgbClr></a:outerShdw></a:effectLst>';
   const rpr=`<a:rPr lang="${lang}" sz="${sz}" b="${fit.weight>=700?1:0}"${spc?` spc="${spc}"`:''} dirty="0"><a:solidFill><a:srgbClr val="${hex(color)}"/></a:solidFill>${shadow}<a:latin typeface="${esc(fit.font.match(/"([^"]+)"/)[1])}"/><a:cs typeface="${esc(fit.font.match(/"([^"]+)"/)[1])}"/></a:rPr>`;
   const paras=String(s.text).split('\n').map(line=>`<a:p><a:pPr algn="${algn}"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc></a:pPr>${line?`<a:r>${rpr}<a:t>${esc(line)}</a:t></a:r>`:''}<a:endParaRPr lang="${lang}" sz="${sz}" dirty="0"/></a:p>`).join('');
@@ -164,7 +164,7 @@ function slideXML(page,T,media,lang,measure){
   shapes.push(picRels);
   /* videos placed in picture places: real PowerPoint videos on top of the page animation */
   (media.over||[]).forEach((o,k)=>shapes.push(videoPicXML(100+k,o,`rIdV${k}m`,`rIdV${k}v`,`rIdV${k}p`)));
-  const slots=ST.slotsOf(page.style,page.f);
+  const slots=ST.slotsOf(page.style,page.f,page.box);
   slots.forEach(s=>{const sid=spid++,fit=measure(s),color=measure.color(s);shapes.push(textShape(sid,s,fit,color,T,lang));effects.push([sid,s.at])});
   /* timing: the video plays from the start; each text box enters at its own moment */
   id.n=5;let inner='';
