@@ -207,8 +207,9 @@ const ORDER=['glassTitle','divider','accordion','contact','stepsHub','stepPhoto'
 
 /* ---------- building slides for a page ---------- */
 const BASE=new Set(['sheet','panel','plate']);
-function slidesFor(id,f,T){const P={c:palette(T)[M[id].group],logo:null};const out=M[id].build(f,P)||[];
-  return out.map(s=>{const els=s.els.map(e=>({...e}));
+/* T.mbox: text boxes the user moved in the editor, {"slide:name":{x,y,w,h}} in 1600×900 units */
+function slidesFor(id,f,T){const P={c:palette(T)[M[id].group],logo:null};const out=M[id].build(f,P)||[],mb=T.mbox;
+  return out.map((s,k)=>{const els=s.els.map(e=>{const o=mb&&e.t==='text'&&mb[k+':'+e.n];return o?{...e,x:+o.x,y:+o.y,w:+o.w,h:+o.h}:{...e}});
     /* the deck / page background picture sits on the base layer, under cards and text */
     if(T.bgImgId&&T.images&&T.images[T.bgImgId]&&T.bgVis>0){let k=-1;els.forEach((e,i)=>{if(BASE.has(e.n))k=i});
       els.splice(k+1,0,{n:'bgimg',t:'pic',img:T.bgImgId,x:0,y:0,w:1600,h:900,a:T.bgVis,bg:true})}
@@ -280,6 +281,8 @@ function render(ctx,id,f,t,T){const slides=slidesFor(id,f,T),tl=timeline(slides)
 function timeAtSlide(id,f,T,item){const tl=timeline(slidesFor(id,f,T));if(!tl.length)return 0;const m=M[id].focus;
   const k=Math.max(0,Math.min(tl.length-1,m?m(item,tl.length):tl.length-1)),g=tl[k];return g.start+g.trans+g.anim+.5}
 function durOf(id,f,T){const tl=timeline(slidesFor(id,f,T));return tl.length?tl[tl.length-1].end:1}
+/* the moment slide k (0-based) is fully shown, with its own animations finished */
+function timeOfSlide(id,f,T,k){const tl=timeline(slidesFor(id,f,T));if(!tl.length)return 0;const g=tl[Math.max(0,Math.min(tl.length-1,k))];return g.start+g.trans+g.anim+.5}
 
 /* ---------- join the page-style list used by the editor and the exporter ---------- */
 ST.THEMES.corporate={name:'Corporate Green',bg:'#0b2a24',accent:'#2fb784',text:'#e8f5ef'};
@@ -289,5 +292,5 @@ ORDER.forEach(id=>{ST.S[id]={...M[id],id,kind:'morph',dur:0,durFor:f=>durOf(id,f
 const baseRender=ST.render;
 ST.render=function(ctx,id,f,t,T,o){if(ST.S[id]&&ST.S[id].kind==='morph'){ctx.save();render(ctx,id,f,t,T);ctx.restore();return}return baseRender(ctx,id,f,t,T,o)};
 
-window.IMXMorph={textPt,fitOf,timeAtSlide,M,ORDER,TILE,slidesFor,render,durOf,genImage,imgFor,palette,PX};
+window.IMXMorph={textPt,fitOf,timeAtSlide,timeOfSlide,M,ORDER,TILE,slidesFor,render,durOf,genImage,imgFor,palette,PX};
 })();
