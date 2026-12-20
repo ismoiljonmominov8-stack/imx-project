@@ -259,9 +259,9 @@ Object.assign(UI.en,{subtitle:'Subtitle',logo:'Logo (optional)',left:'Left text 
 Object.assign(UI.uz,{changeImg:'Rasmni almashtirish',imgVis:'Koʻrinishi',imgZoom:'Kattalashtirish',imgX:'Chap ↔ oʻng',imgY:'Yuqori ↕ past',imgReset:'Asl holiga qaytarish',badImg:'Bu rasmni ochib boʻlmadi'});
 Object.assign(UI.ru,{changeImg:'Заменить картинку',imgVis:'Видимость',imgZoom:'Увеличение',imgX:'Влево ↔ вправо',imgY:'Вверх ↕ вниз',imgReset:'Сбросить',badImg:'Не удалось открыть картинку'});
 Object.assign(UI.en,{changeImg:'Change picture',imgVis:'Visibility',imgZoom:'Zoom',imgX:'Left ↔ right',imgY:'Up ↕ down',imgReset:'Reset',badImg:'This picture could not be opened'});
-Object.assign(UI.uz,{moveTxt:'✥ Matn joyini oʻzgartirish',moveDone:'✓ Tayyor',resetBox:'Joyini tiklash',addImg:'+ Rasm yoki video',headPt:'Sarlavha oʻlchami (pt)',bodyPt:'Matn oʻlchami (pt)',fitTxt:'Matn joyiga sigʻmasa',fitYes:'Avtomatik kichraytirish',fitNo:'Oʻlchamni saqlash',bigVideo:'Video juda katta (150 MB dan oshmasin)'});
-Object.assign(UI.ru,{moveTxt:'✥ Двигать текст',moveDone:'✓ Готово',resetBox:'Сбросить положение',addImg:'+ Фото или видео',headPt:'Размер заголовка (pt)',bodyPt:'Размер текста (pt)',fitTxt:'Если текст не помещается',fitYes:'Уменьшать автоматически',fitNo:'Сохранять размер',bigVideo:'Видео слишком большое (не более 150 МБ)'});
-Object.assign(UI.en,{moveTxt:'✥ Move text',moveDone:'✓ Done',resetBox:'Reset positions',addImg:'+ Picture or video',headPt:'Heading size (pt)',bodyPt:'Text size (pt)',fitTxt:'If text does not fit',fitYes:'Shrink automatically',fitNo:'Keep the size',bigVideo:'The video is too big (150 MB max)'});
+Object.assign(UI.uz,{year:'Yil yoki belgi',center:'Markazdagi mavzu',eyebrow:'Ustki yozuv',num:'Katta raqam',cols:'Ustunlar',quote:'Yakuniy jumla',head1:'1-ustun nomi',head2:'2-ustun nomi',rows:'Qatorlar',a:'Nomi',b:'Izoh',trans:'Sahifa o\'tishi',tr_auto:'Uslubning o\'zi tanlaydi',tr_fade:'Paydo bo\'lish',tr_push:'Surish',tr_wipe:'Supurish',tr_split:'O\'rtadan ochilish',tr_cover:'Ustiga yopish',tr_zoom:'Kattalashish',moveTxt:'✥ Matn joyini oʻzgartirish',moveDone:'✓ Tayyor',resetBox:'Joyini tiklash',addImg:'+ Rasm yoki video',headPt:'Sarlavha oʻlchami (pt)',bodyPt:'Matn oʻlchami (pt)',fitTxt:'Matn joyiga sigʻmasa',fitYes:'Avtomatik kichraytirish',fitNo:'Oʻlchamni saqlash',bigVideo:'Video juda katta (150 MB dan oshmasin)'});
+Object.assign(UI.ru,{year:'Год или метка',center:'Тема в центре',eyebrow:'Надзаголовок',num:'Большая цифра',cols:'Колонки',quote:'Итоговая фраза',head1:'Название 1-й колонки',head2:'Название 2-й колонки',rows:'Строки',a:'Название',b:'Пояснение',trans:'Переход между страницами',tr_auto:'Свой у каждого стиля',tr_fade:'Выцветание',tr_push:'Сдвиг',tr_wipe:'Стирание',tr_split:'Раскрытие',tr_cover:'Наплыв',tr_zoom:'Увеличение',moveTxt:'✥ Двигать текст',moveDone:'✓ Готово',resetBox:'Сбросить положение',addImg:'+ Фото или видео',headPt:'Размер заголовка (pt)',bodyPt:'Размер текста (pt)',fitTxt:'Если текст не помещается',fitYes:'Уменьшать автоматически',fitNo:'Сохранять размер',bigVideo:'Видео слишком большое (не более 150 МБ)'});
+Object.assign(UI.en,{year:'Year or label',center:'Topic in the middle',eyebrow:'Small line above',num:'Big numeral',cols:'Columns',quote:'Closing line',head1:'Column 1 name',head2:'Column 2 name',rows:'Rows',a:'Name',b:'Note',trans:'Page transition',tr_auto:'Each style\'s own',tr_fade:'Fade',tr_push:'Push',tr_wipe:'Wipe',tr_split:'Split',tr_cover:'Cover',tr_zoom:'Zoom',moveTxt:'✥ Move text',moveDone:'✓ Done',resetBox:'Reset positions',addImg:'+ Picture or video',headPt:'Heading size (pt)',bodyPt:'Text size (pt)',fitTxt:'If text does not fit',fitYes:'Shrink automatically',fitNo:'Keep the size',bigVideo:'The video is too big (150 MB max)'});
 Object.assign(UI.uz,{vidMode:'Videolar PowerPoint\'da',vidGif:'GIF — doim oʻzi takrorlanadi',vidVideo:'Video — yuqori sifat'});
 Object.assign(UI.ru,{vidMode:'Видео в PowerPoint',vidGif:'GIF — всегда повторяется само',vidVideo:'Видео — высокое качество'});
 Object.assign(UI.en,{vidMode:'Videos in PowerPoint',vidGif:'GIF — always loops by itself',vidVideo:'Video — high quality'});
@@ -272,7 +272,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>Math.random().toString(36).slice(2,9);
-function blank(){return{v:2,lang:'uz',title:'',theme:{preset:'navy',...ST.THEMES.navy,name:undefined,headFont:'Georgia',bodyFont:'Calibri',size:'M',headPt:38,bodyPt:16,fit:'yes',videoMode:'gif',effect:'rise',speed:'normal',bgImg:'',bgVis:35},pages:[],images:{}}}
+function blank(){return{v:2,lang:'uz',title:'',theme:{preset:'navy',...ST.THEMES.navy,name:undefined,headFont:'Georgia',bodyFont:'Calibri',size:'M',headPt:38,bodyPt:16,fit:'yes',videoMode:'gif',effect:'rise',speed:'normal',trans:'auto',bgImg:'',bgVis:35},pages:[],images:{}}}
 let S=blank(),sel='theme',tab='content';
 
 /* pictures: stored as data URLs in the project, kept as Image objects for drawing */
@@ -330,6 +330,7 @@ function draw(){const p=curPage()||S.pages[0];if(!p){ctx.save();ctx.fillStyle='#
   /* while moving text on a Morph page, show the chosen slide of that page */
   if(boxMode&&st.kind==='morph'){try{tt=IMXMorph.timeOfSlide(p.style,p.f,themeFor(p),boxSlideOf(p))}catch(_){}}
   try{ST.render(ctx,p.style,p.f,tt,themeFor(p))}catch(e){console.error(e)}
+  if(typeof drawTrans==='function')drawTrans(p);
   $('tbar').style.width=(Math.min(1,tt/dur)*100)+'%'}
 (function loop(){draw();if(typeof syncOverlay==='function')syncOverlay();requestAnimationFrame(loop)})();
 function replay(){hold=false;focusItem=null;t0=performance.now()}
@@ -407,7 +408,19 @@ function act(id,a){const i=S.pages.findIndex(p=>p.id===id);if(i<0)return;
   if(a==='del'){if(armDel!==id){armDel=id;toast(t('delConfirm'));setTimeout(()=>{if(armDel===id)armDel=null},3000);return}
     armDel=null;S.pages.splice(i,1);if(sel===id)sel=S.pages[Math.min(i,S.pages.length-1)]?.id||'theme'}
   changed();renderList();renderSide();replay()}
-function select(id){sel=id;renderList();renderSide();replay()}
+/* when another page is chosen, the old frame leaves with the new page's transition, as in PowerPoint */
+var prevShot=null,trStart=0;
+function select(id){const was=sel;if(was!==id&&curPage()&&S.pages.some(p=>p.id===id)){try{prevShot=prevShot||document.createElement('canvas');prevShot.width=1600;prevShot.height=900;prevShot.getContext('2d').drawImage(cv,0,0);trStart=performance.now()}catch(_){prevShot=null}}
+  sel=id;renderList();renderSide();replay()}
+function drawTrans(p){if(!prevShot||!trStart)return;const k=(performance.now()-trStart)/700;if(k>=1){trStart=0;return}
+  let kind='fade';try{kind=IMXExport.transName(p,themeFor(p))}catch(_){}const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,W=1600,H=900;ctx.save();
+  if(kind==='fade'){ctx.globalAlpha=1-e;ctx.drawImage(prevShot,0,0)}
+  else if(kind==='push'){ctx.beginPath();ctx.rect(0,0,W*(1-e),H);ctx.clip();ctx.drawImage(prevShot,-W*e,0)}
+  else if(kind==='wipe'){ctx.beginPath();ctx.rect(W*e,0,W,H);ctx.clip();ctx.drawImage(prevShot,0,0)}
+  else if(kind==='split'){ctx.beginPath();ctx.rect(0,0,W/2*(1-e),H);ctx.rect(W/2+W/2*e,0,W/2,H);ctx.clip();ctx.drawImage(prevShot,0,0)}
+  else if(kind==='cover'){ctx.beginPath();ctx.rect(0,0,W*(1-e),H);ctx.clip();ctx.drawImage(prevShot,0,0)}
+  else if(kind==='zoom'){ctx.globalAlpha=1-e;ctx.translate(800,450);ctx.scale(1+e*.6,1+e*.6);ctx.drawImage(prevShot,-800,-450)}
+  ctx.restore()}
 $('designBtn').onclick=()=>select('theme');
 
 /* ---------- right panel ---------- */
@@ -479,7 +492,8 @@ function themeForm(root,o,page){
     <datalist id="ptList">${[8,9,10,11,12,14,16,18,20,22,24,26,28,32,36,40,44,48,54,60,66,72,80,88,96,110,128,160,200,250,300,400,500].map(v=>`<option value="${v}">`).join('')}</datalist></div>`;
   h+=`<div class="group"><b>${esc(t('anim'))}</b><div class="row2">
     <label class="f"><span>${esc(t('effect'))}</span><select data-k="effect">${dflt}${ST.EFFECTS.map(e=>opt(e,t('e_'+e),o.effect)).join('')}</select></label>
-    <label class="f"><span>${esc(t('speed'))}</span><select data-k="speed">${dflt}${['slow','normal','fast'].map(s=>opt(s,t(s),o.speed)).join('')}</select></label></div></div>`;
+    <label class="f"><span>${esc(t('speed'))}</span><select data-k="speed">${dflt}${['slow','normal','fast'].map(s=>opt(s,t(s),o.speed)).join('')}</select></label></div>
+    <label class="f"><span>${esc(t('trans'))}</span><select data-k="trans">${dflt}${['auto','fade','push','wipe','split','cover','zoom'].map(s=>opt(s,t('tr_'+s),o.trans||(page?'':'auto'))).join('')}</select></label></div>`;
   h+=`<div class="group"><b>${esc(t('bgImage'))}</b><div class="media" id="bgPick"></div>
     <label class="f"><span>${esc(t('vis'))} <output id="visOut"></output></span><input type="range" min="0" max="100" id="vis"></label></div>`;
   root.insertAdjacentHTML('beforeend',h);

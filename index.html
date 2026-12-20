@@ -2926,7 +2926,8 @@ const THEMES={
   ocean:{name:'Ocean',bg:'#0d3a5c',accent:'#5fd3e0',text:'#e8f4f8'},
   sunset:{name:'Sunset',bg:'#3b1f4a',accent:'#ff9a5a',text:'#fbeee6'},
   forest:{name:'Forest',bg:'#1f2e1a',accent:'#b9d46a',text:'#eef0e4'},
-  purple:{name:'Royal Purple',bg:'#261a4a',accent:'#c8a2ff',text:'#efeaff'}
+  purple:{name:'Royal Purple',bg:'#261a4a',accent:'#c8a2ff',text:'#efeaff'},
+  teal:{name:'Teal & Gold',bg:'#1f4e5f',accent:'#f2b84b',text:'#eef3f4'}
 };
 const FONTS={
   head:['Georgia','Cambria','Constantia','Bahnschrift','Century Gothic','Impact','Times New Roman','Arial Black'],
@@ -3294,6 +3295,139 @@ function flapCell(X,Y,w,h,ch,prev,flip){
   draw(ch,'top');draw(flip<1?prev:ch,'bottom');
   if(flip<1){x.save();x.translate(0,Y+h/2);if(flip<.5){x.scale(1,1-flip*2);x.translate(0,-(Y+h/2));draw(prev,'top')}else{x.scale(1,(flip-.5)*2);x.translate(0,-(Y+h/2));draw(ch,'bottom')}x.restore()}
   x.fillStyle='rgba(0,0,0,.8)';x.fillRect(X,Y+h/2-1.5,w,3)}
+/* ================= 34–41: styles from the "Ilk qadam" deck =================
+   Flat cards, number discs and clean lines, with soft drifting circles behind.
+   Each one has its own entrance animation, a quiet loop once everything is in,
+   and its own page transition (trans) used in the PowerPoint file. */
+function flat(X,Y,w,h,{r=18,alpha=1,fill=C.panelA,shadow=true,stroke=null}={}){if(alpha<=0)return;x.save();x.globalAlpha*=alpha;
+  if(shadow){x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=26;x.shadowOffsetY=10}rr(X,Y,w,h,r);x.fillStyle=fill;x.fill();
+  if(stroke){x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle=stroke;x.stroke()}x.restore()}
+/* a round badge with a number or short label that pops in */
+function disc(cx,cy,r,label,p,{fill=null,ink=null}={}){if(p<=0)return;const s=Math.max(0,back(clamp(p)));x.save();x.translate(cx,cy);x.scale(s,s);
+  x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=18;x.fillStyle=fill||goldFill(-r,r);x.beginPath();x.arc(0,0,r,0,7);x.fill();x.shadowColor='transparent';
+  const L=String(label??'');if(L){let size=r*1.05;x.font=`700 ${size}px ${F.head}`;while(x.measureText(L).width>r*1.62&&size>10){size-=2;x.font=`700 ${size}px ${F.head}`}
+    x.fillStyle=ink||C.dark;x.textAlign='center';x.textBaseline='middle';x.fillText(L,0,r*.05)}x.restore()}
+/* the deck's motif: big soft circles that slowly drift */
+function orbs(t,a=0){const p=eo(seg(t,a,a+1.4));if(!p)return;x.save();
+  [[1440,110,270,C.gold,.11],[1530,790,180,C.hi,.08],[110,830,150,C.gold,.07]].forEach(([cx,cy,r,c,al],i)=>{x.globalAlpha=al*p;x.fillStyle=c;
+    x.beginPath();x.arc(cx+Math.sin(t*.35+i*2)*16,cy+Math.cos(t*.3+i)*12,r*lerp(.55,1,p),0,7);x.fill()});x.restore()}
+function deckBg(t){bg(t,{dust:false});orbs(t,0)}
+function leftHead(f,at=.2){return{key:'heading',x:110,y:56,w:1380,h:96,role:'h',align:'l',valign:'m',at,text:f.heading||''}}
+function arrowTo(x1,y1,x2,y2,p,col){if(p<=0)return;const ex=lerp(x1,x2,p),ey=lerp(y1,y2,p);x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=5;x.lineCap='round';
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(ex,ey);x.stroke();if(p>.6){const a=Math.atan2(y2-y1,x2-x1);x.translate(ex,ey);x.rotate(a);x.beginPath();x.moveTo(4,0);x.lineTo(-14,-10);x.lineTo(-14,10);x.closePath();x.fill()}x.restore()}
+
+/* 34. Timeline */
+function tlX(n,i){const gap=n>1?Math.min(400,1240/(n-1)):0;return 800+(i-(n-1)/2)*gap}
+S.timeline={n:34,trans:'push',name:{uz:'Vaqt chizig\'i',ru:'Временная шкала',en:'Timeline'},use:{uz:'yillar, bosqichlar, tarix',ru:'годы, этапы, история',en:'years, stages, history'},dur:3.8,
+  fields:[{k:'heading',t:'text'},{k:'items',t:'list',min:2,max:5,of:[{k:'year',t:'text'},{k:'title',t:'text'},{k:'text',t:'area'}]}],
+  sample:{heading:'Rivojlanish bosqichlari',items:[{year:'2018',title:'Birinchi nashr',text:'Qisqa izoh shu yerda'},{year:'2022',title:'Yangilangan nashr',text:'Qisqa izoh shu yerda'},{year:'2026',title:'Uchinchi nashr',text:'Qisqa izoh shu yerda'}]},
+  draw(t,f){deckBg(t);const it=(f.items||[]).slice(0,5),n=it.length||1,x0=tlX(n,0),x1=tlX(n,n-1),Y=360;
+    const lp=eio(seg(t,.4,1.2+n*.25));x.strokeStyle=rgba(C.gold,.55);x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(x0-90,Y);x.lineTo(lerp(x0-90,x1+90,lp),Y);x.stroke();
+    it.forEach((o,i)=>{const a=.6+i*.35,cx=tlX(n,i);disc(cx,Y,82,o.year,seg(t,a,a+.55),{fill:i===n-1?goldFill(Y-82,Y+82):mix(C.bg,'#ffffff',.18),ink:i===n-1?C.dark:C.hi});
+      const q=eo(seg(t,a+.3,a+.8));if(q)flat(cx-185,470+(1-q)*40,370,300,{alpha:q,fill:rgba(C.text,.06),shadow:false})});
+    const h=t-(1.4+n*.35);if(h>0){const k=(h*.45)%1,px=lerp(x0-90,x1+90,k);x.save();x.globalAlpha=Math.sin(k*Math.PI)*.9;x.fillStyle=C.hi;x.shadowColor=C.hi;x.shadowBlur=20;x.beginPath();x.arc(px,Y,9,0,7);x.fill();x.restore()}},
+  slots(f){const it=(f.items||[]).slice(0,5),n=it.length||1,out=[leftHead(f)];
+    it.forEach((o,i)=>{const cx=tlX(n,i),a=.6+i*.35+.5;out.push({key:`items.${i}.title`,x:cx-165,y:490,w:330,h:70,role:'t',align:'c',valign:'m',at:a,text:o.title||''});
+      out.push({key:`items.${i}.text`,x:cx-165,y:570,w:330,h:180,role:'s',align:'c',at:a+.15,text:o.text||''})});return out}};
+
+/* 35. Big number and list */
+function bnRows(n){const top=200,h=Math.min(110,(640-(n-1)*18)/n);return{top,h,gap:18}}
+S.bignum={n:35,trans:'wipe',name:{uz:'Katta raqam va ro\'yxat',ru:'Большое число и список',en:'Big Number & List'},use:{uz:'bitta asosiy raqam va uning qismlari',ru:'одно главное число и его части',en:'one key number and its parts'},dur:3.8,
+  fields:[{k:'heading',t:'text'},{k:'value',t:'text'},{k:'label',t:'area'},{k:'items',t:'list',min:2,max:6,of:[{k:'title',t:'text'}]}],
+  sample:{heading:'Besh soha',value:'5',label:'rivojlanish sohasi',items:[1,2,3,4,5].map(i=>({title:`${i}-band matni`}))},
+  draw(t,f,m){deckBg(t);const pp=eio(seg(t,.3,1));flat(110,200+(1-pp)*60,440,640,{alpha:pp,fill:C.panelB,stroke:rgba(C.gold,.5)});
+    const P=parseVal(f.value),cp=eo(seg(t,.7,2.2)),s=P?fmtVal(P,cp):(f.value||'');if(pp>.3){x.save();x.globalAlpha=clamp((pp-.3)/.7);x.fillStyle=goldFill(300,520);
+      let size=190*m;x.font=`700 ${size}px ${F.head}`;while(x.measureText(s).width>380&&size>40){size-=6;x.font=`700 ${size}px ${F.head}`}x.textAlign='center';x.textBaseline='middle';x.fillText(s,330,440+(1-pp)*60);x.restore()}
+    const it=(f.items||[]).slice(0,6),n=it.length||1,L=bnRows(n);
+    it.forEach((o,i)=>{const a=.9+i*.2,q=eo(seg(t,a,a+.6)),Y=L.top+i*(L.h+L.gap);if(!q)return;flat(610+(1-q)*220,Y,880,L.h,{alpha:q,fill:rgba(C.text,.07),shadow:false});
+      disc(610+(1-q)*220+L.h/2+6,Y+L.h/2,Math.min(34,L.h*.34),i+1,seg(t,a+.25,a+.75))});
+    const h=t-(1.5+n*.2);if(h>0){const i=Math.floor(h/1.1)%n,k=(h%1.1)/1.1,Y=L.top+i*(L.h+L.gap);x.save();x.globalAlpha=Math.sin(k*Math.PI)*.7;x.strokeStyle=C.hi;x.lineWidth=3;rr(606,Y-4,888,L.h+8,20);x.stroke();x.restore()}},
+  slots(f){const it=(f.items||[]).slice(0,6),n=it.length||1,L=bnRows(n),out=[leftHead(f),{key:'label',x:150,y:600,w:360,h:200,role:'b',align:'c',at:1.3,text:f.label||''}];
+    it.forEach((o,i)=>{const Y=L.top+i*(L.h+L.gap);out.push({key:`items.${i}.title`,x:610+L.h+20,y:Y,w:880-L.h-50,h:L.h,role:'b',align:'l',valign:'m',at:1.1+i*.2,text:o.title||''})});return out}};
+
+/* 36. Steps with arrows */
+function stX(n,i){const gap=Math.min(300,1300/n);return 800+(i-(n-1)/2)*gap}
+S.steps={n:36,trans:'push',name:{uz:'Strelkali bosqichlar',ru:'Шаги со стрелками',en:'Arrow Steps'},use:{uz:'3–6 bosqichli model yoki jarayon',ru:'модель или процесс из 3–6 шагов',en:'3–6 step model or process'},dur:4,
+  fields:[{k:'heading',t:'text'},{k:'items',t:'list',min:3,max:6,of:[{k:'title',t:'text'},{k:'text',t:'area'}]}],
+  sample:{heading:'Besh bosqich',items:['Tahlil','Moslashtirish','Ta\'minot','Amaliyot','Baholash'].map(s=>({title:s,text:'Qisqa izoh'}))},
+  draw(t,f){deckBg(t);const it=(f.items||[]).slice(0,6),n=it.length||1,gap=Math.min(300,1300/n),cw=gap-30,Y=290;
+    it.forEach((o,i)=>{const a=.5+i*.38,cx=stX(n,i);disc(cx,Y,64,i+1,seg(t,a,a+.5),{fill:i===n-1?goldFill(Y-64,Y+64):mix(C.bg,'#ffffff',.2),ink:i===n-1?C.dark:C.hi});
+      if(i<n-1)arrowTo(cx+76,Y,stX(n,i+1)-80,Y,eio(seg(t,a+.3,a+.6)),rgba(C.gold,.8));
+      const q=back(seg(t,a+.2,a+.75));if(q>0)flat(cx-cw/2,400+(1-q)*50,cw,360,{alpha:clamp(q),fill:rgba(C.text,.07),shadow:false})});
+    const h=t-(1+n*.38);if(h>0){const k=(h*.5)%1,px=lerp(stX(n,0),stX(n,n-1),k);x.save();x.globalAlpha=Math.sin(k*Math.PI);x.strokeStyle=C.hi;x.lineWidth=3;x.beginPath();x.arc(px,Y,74+Math.sin(h*6)*3,0,7);x.stroke();x.restore()}},
+  slots(f){const it=(f.items||[]).slice(0,6),n=it.length||1,gap=Math.min(300,1300/n),cw=gap-30,out=[leftHead(f)];
+    it.forEach((o,i)=>{const cx=stX(n,i),a=.5+i*.38+.55;out.push({key:`items.${i}.title`,x:cx-cw/2+14,y:420,w:cw-28,h:80,role:'t',align:'c',valign:'m',at:a,text:o.title||''});
+      out.push({key:`items.${i}.text`,x:cx-cw/2+14,y:510,w:cw-28,h:230,role:'s',align:'c',at:a+.15,text:o.text||''})});return out}};
+
+/* 37. Section divider with a big numeral */
+S.section={n:37,trans:'zoom',name:{uz:'Bo\'lim raqami',ru:'Номер раздела',en:'Section Number'},use:{uz:'yangi bo\'lim yoki mavzu boshlanishi',ru:'начало нового раздела',en:'start of a new section'},dur:3.2,
+  fields:[{k:'eyebrow',t:'text'},{k:'heading',t:'area'},{k:'num',t:'text'}],
+  sample:{eyebrow:'BIRINCHI MAVZU',heading:'Bo\'lim nomi shu yerda',num:'I'},
+  draw(t,f){bg(t,{dust:false});const p=back(seg(t,.2,1.2)),cx=1200,cy=450,R=300;
+    for(let k=0;k<3;k++){const ph=((t*.35+k/3)%1);if(t>1.4){x.save();x.globalAlpha=(1-ph)*.25;x.strokeStyle=C.gold;x.lineWidth=3;x.beginPath();x.arc(cx,cy,R+ph*220,0,7);x.stroke();x.restore()}}
+    if(p>0){x.save();x.translate(cx,cy);x.scale(p,p);x.fillStyle=rgba(C.gold,.18);x.beginPath();x.arc(0,0,R,0,7);x.fill();x.restore()}
+    const q=eo(seg(t,.8,1.6)),s=String(f.num||'');if(q&&s){x.save();x.globalAlpha=q;x.fillStyle=goldFill(cy-160,cy+160);let size=300;x.font=`700 ${size}px ${F.head}`;
+      while(x.measureText(s).width>480&&size>60){size-=10;x.font=`700 ${size}px ${F.head}`}x.textAlign='center';x.textBaseline='middle';x.translate(cx,cy+(1-q)*60);x.fillText(s,0,10);x.restore()}
+    const b=eo(seg(t,.5,1.1));x.fillStyle=C.gold;x.fillRect(110,250,90*b,6);orbs(t,.4)},
+  slots(f){return[{key:'eyebrow',x:110,y:280,w:760,h:50,role:'s',align:'l',valign:'m',at:.7,color:'accent',text:f.eyebrow||''},
+    {key:'heading',x:110,y:345,w:780,h:380,role:'h',align:'l',valign:'t',at:1,text:f.heading||''}]}};
+
+/* 38. Hub: one topic in the middle, its parts around it */
+function hubPos(n){const out=[];for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n+(n%2?0:Math.PI/n);out.push([800+Math.cos(a)*560,505+Math.sin(a)*265])}return out}
+S.hub={n:38,trans:'split',name:{uz:'Markaz va tarmoqlar',ru:'Центр и ветви',en:'Hub & Spokes'},use:{uz:'bitta mavzu va uning 3–6 yo\'nalishi',ru:'одна тема и 3–6 направлений',en:'one topic and its 3–6 parts'},dur:3.8,
+  fields:[{k:'heading',t:'text'},{k:'center',t:'text'},{k:'items',t:'list',min:3,max:6,of:[{k:'title',t:'text'},{k:'text',t:'area'}]}],
+  sample:{heading:'Bitta mavzu — besh markaz',center:'Kuz',items:['Til va nutq','Matematika','Tabiat','San\'at','Rolli o\'yin'].map(s=>({title:s,text:'Qisqa izoh'}))},
+  draw(t,f){deckBg(t);const it=(f.items||[]).slice(0,6),n=it.length||1,P=hubPos(n),c=back(seg(t,.3,1));
+    P.forEach(([px,py],i)=>{const a=.9+i*.22,l=eio(seg(t,a,a+.5));if(!l)return;x.save();x.strokeStyle=rgba(C.gold,.6);x.lineWidth=3;x.setLineDash([2,10]);x.lineCap='round';x.beginPath();x.moveTo(800,505);x.lineTo(lerp(800,px,l),lerp(505,py,l));x.stroke();x.restore();
+      const q=back(seg(t,a+.35,a+.85));if(q>0){x.save();x.translate(px,py);x.scale(q,q);flat(-170,-78,340,156,{fill:mix(C.bg,'#ffffff',.12)});x.restore()}
+      const h=t-2.6-i*.2;if(h>0){const k=(h*.6)%1;x.save();x.globalAlpha=Math.sin(k*Math.PI);x.fillStyle=C.hi;x.beginPath();x.arc(lerp(800,px,k),lerp(505,py,k),6,0,7);x.fill();x.restore()}});
+    if(c>0){x.save();x.translate(800,505);x.scale(c,c);flat(-190,-85,380,170,{fill:C.panelB,stroke:C.gold});x.restore()}},
+  slots(f){const it=(f.items||[]).slice(0,6),n=it.length||1,P=hubPos(n),out=[leftHead(f),{key:'center',x:630,y:440,w:340,h:130,role:'t',size:52,align:'c',valign:'m',at:.9,text:f.center||''}];
+    it.forEach((o,i)=>{const [px,py]=P[i],a=.9+i*.22+.7;out.push({key:`items.${i}.title`,x:px-150,y:py-66,w:300,h:50,role:'t',size:28,align:'c',valign:'m',at:a,text:o.title||''});
+      out.push({key:`items.${i}.text`,x:px-150,y:py-12,w:300,h:80,role:'s',align:'c',at:a+.12,text:o.text||''})});return out}};
+
+/* 39. Two columns with check marks */
+function colLines(o){return String(o&&o.text||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,5)}
+S.columns={n:39,trans:'split',name:{uz:'Ikki ustun',ru:'Две колонки',en:'Two Columns'},use:{uz:'reja, natijalar, xulosa va takliflar',ru:'план, итоги, выводы и предложения',en:'plan, results, conclusions'},dur:3.8,
+  fields:[{k:'heading',t:'text'},{k:'cols',t:'list',min:2,max:2,of:[{k:'title',t:'text'},{k:'text',t:'area'}]}],
+  sample:{heading:'Xulosa va takliflar',cols:[{title:'Xulosalar',text:'Birinchi xulosa\nIkkinchi xulosa\nUchinchi xulosa'},{title:'Takliflar',text:'Birinchi taklif\nIkkinchi taklif\nUchinchi taklif'}]},
+  draw(t,f){deckBg(t);(f.cols||[]).slice(0,2).forEach((o,ci)=>{const X=110+ci*710,dir=ci?1:-1,p=eio(seg(t,.3+ci*.2,1+ci*.2)),off=(1-p)*300*dir;if(!p)return;
+      flat(X+off,190,670,96,{alpha:p,fill:ci?mix(C.gold,C.bg,.25):C.gold});
+      colLines(o).forEach((ln,i)=>{const a=1+ci*.2+i*.22,q=eo(seg(t,a,a+.5)),Y=310+i*112;if(!q)return;flat(X+off,Y+(1-q)*30,670,96,{alpha:q,fill:rgba(C.text,.07),shadow:false});
+        const c=seg(t,a+.25,a+.7);if(c){x.save();x.strokeStyle=ci?C.hi:C.gold;x.lineWidth=7;x.lineCap='round';x.lineJoin='round';const bx=X+off+34,by=Y+48;x.beginPath();x.moveTo(bx,by);
+          const k1=clamp(c*2),k2=clamp(c*2-1);x.lineTo(bx+12*k1,by+12*k1);if(k2>0)x.lineTo(bx+12+22*k2,by+12-26*k2);x.stroke();x.restore()}})})},
+  slots(f){const out=[leftHead(f)];(f.cols||[]).slice(0,2).forEach((o,ci)=>{const X=110+ci*710;
+      out.push({key:`cols.${ci}.title`,x:X+30,y:190,w:610,h:96,role:'t',align:'l',valign:'m',at:.9+ci*.2,color:'#22303a',text:o.title||''});
+      colLines(o).forEach((ln,i)=>out.push({key:`cols.${ci}.text`,x:X+90,y:310+i*112,w:560,h:96,role:'b',align:'l',valign:'m',at:1.2+ci*.2+i*.22,text:ln}))});return out}};
+
+/* 40. Numbered cards with a closing line */
+function ncRow(n){const gap=36,cw=(1380-(n-1)*gap)/n;return{gap,cw}}
+S.ncards={n:40,trans:'cover',name:{uz:'Raqamli kartalar',ru:'Нумерованные карточки',en:'Numbered Cards'},use:{uz:'2–4 sabab yoki fikr va yakuniy jumla',ru:'2–4 причины и итоговая фраза',en:'2–4 reasons and a closing line'},dur:3.6,
+  fields:[{k:'heading',t:'text'},{k:'items',t:'list',min:2,max:4,of:[{k:'title',t:'text'},{k:'text',t:'area'}]},{k:'quote',t:'area'}],
+  sample:{heading:'Mavzuning dolzarbligi',items:[1,2,3].map(i=>({title:`${i}-sabab`,text:'Qisqa izoh shu yerda'})),quote:'Yakuniy fikr shu yerda.'},
+  draw(t,f){deckBg(t);const it=(f.items||[]).slice(0,4),n=it.length||1,L=ncRow(n);
+    it.forEach((o,i)=>{const a=.4+i*.25,q=back(seg(t,a,a+.7)),X=110+i*(L.cw+L.gap);if(q<=0)return;flat(X,200+(1-q)*120,L.cw,480,{alpha:clamp(q*1.5),fill:mix(C.bg,'#ffffff',.1)});
+      disc(X+70,270,44,i+1,seg(t,a+.4,a+.9))});
+    const k=eo(seg(t,1.4+n*.25,2+n*.25));if(k){x.save();x.globalAlpha=k;x.fillStyle=C.gold;x.fillRect(800-260*k,742,520*k,3);x.restore()}},
+  slots(f){const it=(f.items||[]).slice(0,4),n=it.length||1,L=ncRow(n),out=[leftHead(f)];
+    it.forEach((o,i)=>{const X=110+i*(L.cw+L.gap),a=.4+i*.25+.7;out.push({key:`items.${i}.title`,x:X+40,y:340,w:L.cw-80,h:70,role:'t',align:'l',valign:'m',at:a,text:o.title||''});
+      out.push({key:`items.${i}.text`,x:X+40,y:420,w:L.cw-80,h:240,role:'s',align:'l',at:a+.15,text:o.text||''})});
+    out.push({key:'quote',x:160,y:760,w:1280,h:100,role:'b',align:'c',valign:'m',at:1.9+n*.25,color:'accent',text:f.quote||''});return out}};
+
+/* 41. Two-column table */
+function tbRows(n){const top=290,h=Math.min(92,(560-(n-1)*10)/n);return{top,h,gap:10}}
+S.table={n:41,trans:'wipe',name:{uz:'Jadval',ru:'Таблица',en:'Table'},use:{uz:'2 ustunli jadval: nom va izoh',ru:'таблица в 2 колонки',en:'2-column table: name and note'},dur:3.6,
+  fields:[{k:'heading',t:'text'},{k:'head1',t:'text'},{k:'head2',t:'text'},{k:'rows',t:'list',min:2,max:7,of:[{k:'a',t:'text'},{k:'b',t:'area'}]}],
+  sample:{heading:'Jadval',head1:'Nomi',head2:'Izoh',rows:[1,2,3,4,5].map(i=>({a:`${i}-qator`,b:'Qisqa izoh shu yerda'}))},
+  draw(t,f){deckBg(t);const p=eio(seg(t,.3,1));if(p){x.save();rr(110,180,1380*p,92,14);x.fillStyle=C.panelB;x.fill();x.strokeStyle=rgba(C.gold,.6);x.lineWidth=2;x.stroke();x.restore()}
+    const rw=(f.rows||[]).slice(0,7),n=rw.length||1,L=tbRows(n);
+    rw.forEach((o,i)=>{const a=.8+i*.16,q=eo(seg(t,a,a+.5)),Y=L.top+i*(L.h+L.gap);if(!q)return;x.save();x.globalAlpha=q;x.translate(-(1-q)*120,0);
+      rr(110,Y,1380,L.h,12);x.fillStyle=rgba(C.text,i%2?.05:.09);x.fill();x.fillStyle=rgba(C.gold,.8);x.fillRect(560,Y+14,2,L.h-28);x.restore()})},
+  slots(f){const rw=(f.rows||[]).slice(0,7),n=rw.length||1,L=tbRows(n),out=[leftHead(f),
+      {key:'head1',x:140,y:180,w:400,h:92,role:'t',align:'l',valign:'m',at:.9,color:'accent',text:f.head1||''},{key:'head2',x:590,y:180,w:870,h:92,role:'t',align:'l',valign:'m',at:1,color:'accent',text:f.head2||''}];
+    rw.forEach((o,i)=>{const Y=L.top+i*(L.h+L.gap),a=1+i*.16;out.push({key:`rows.${i}.a`,x:140,y:Y,w:400,h:L.h,role:'b',align:'l',valign:'m',at:a,text:o.a||''});
+      out.push({key:`rows.${i}.b`,x:590,y:Y,w:870,h:L.h,role:'s',align:'l',valign:'m',at:a+.08,text:o.b||''})});return out}};
+
 
 /* ================= text: sizes, wrapping, drawing ================= */
 const ROLE={h:{px:64,font:'head',weight:700,spc:4},t:{px:32,font:'head',weight:700,spc:0},b:{px:26,font:'body',weight:400,spc:0},s:{px:21,font:'body',weight:400,spc:0},n:{px:66,font:'head',weight:700,spc:0}};
@@ -3328,7 +3462,7 @@ function drawSlot(s,t,T,effect='fade',speed='normal'){if(!s.text)return;const d=
   x.restore()}
 
 /* ================= public API ================= */
-const ORDER=['split','points','puzzle','gallery','domino','stats','balance','blinds','spotlight','tree','device','quiz','glass','kinetic','flap'];
+const ORDER=['split','points','puzzle','gallery','domino','stats','balance','blinds','spotlight','tree','device','quiz','glass','kinetic','flap','timeline','bignum','steps','section','hub','columns','ncards','table'];
 function durOf(st,f){return st.durFor?st.durFor(f):st.dur}
 /* the text boxes of a page, with its own values filled in */
 /* box: the page's own positions for its text boxes ({index:{x,y,w,h}}), set by dragging in the editor */
@@ -3636,6 +3770,7 @@ ST.THEMES.corporate={name:'Corporate Green',bg:'#0b2a24',accent:'#2fb784',text:'
 ST.THEMES.light={name:'Clean Light',bg:'#1d3a8a',accent:'#2f6fe4',text:'#eef2ff'};
 const DEF={bg:'#16264a',accent:'#d9b25f',text:'#ece6d8'};
 ORDER.forEach(id=>{ST.S[id]={...M[id],id,kind:'morph',dur:0,durFor:f=>durOf(id,f,DEF),slots:()=>[],draw(){}};ST.ORDER.push(id)});
+ST.ORDER.sort((a,b)=>ST.S[a].n-ST.S[b].n);
 const baseRender=ST.render;
 ST.render=function(ctx,id,f,t,T,o){if(ST.S[id]&&ST.S[id].kind==='morph'){ctx.save();render(ctx,id,f,t,T);ctx.restore();return}return baseRender(ctx,id,f,t,T,o)};
 
@@ -3823,7 +3958,7 @@ function slideXML(page,T,media,lang,measure){
   if(inner){const mediaNode=(media.type==='mp4'?`<p:video><p:cMediaNode vol="80000" mute="1"><p:cTn id="${id.n++}" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${vid}"/></p:tgtEl></p:cMediaNode></p:video>`:'')
       +(media.over||[]).map((o,k)=>o.gif?'':`<p:video><p:cMediaNode vol="0" mute="1"><p:cTn id="${id.n++}" repeatCount="indefinite" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${100+k}"/></p:tgtEl></p:cMediaNode></p:video>`).join('');
     timing=`<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${inner}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>${mediaNode}</p:childTnLst></p:cTn></p:par></p:tnLst>${effects.length||(media.over||[]).length?`<p:bldLst>${(media.over||[]).map((o,k)=>`<p:bldP spid="${100+k}" grpId="0"/>`).join('')}${effects.map(([sid])=>`<p:bldP spid="${sid}" grpId="0"/>`).join('')}</p:bldLst>`:''}</p:timing>`}
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${hex(ST.mix(T.bg,'#000000',.6))}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes.join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr><p:transition spd="med"><p:fade/></p:transition>${timing}</p:sld>`}
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${hex(ST.mix(T.bg,'#000000',.6))}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes.join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>${transXML(page,T)}${timing}</p:sld>`}
 function slideRels(i,media){
   const L='<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout7.xml"/>';
   const body=media.type==='mp4'
@@ -3833,6 +3968,10 @@ function slideRels(i,media){
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${L}${body}${loop}</Relationships>`}
 
 /* ---------- Morph pages (templates 24-33): native shapes, Morph between slides ---------- */
+/* page transition: the page's own choice, else the design's, else the style's own ("auto") */
+const TRANS_XML={fade:'<p:fade/>',push:'<p:push dir="l"/>',wipe:'<p:wipe dir="r"/>',split:'<p:split orient="vert" dir="out"/>',cover:'<p:cover dir="l"/>',zoom:'<p:zoom/>'};
+function transName(page,T){const v=T.trans&&T.trans!=='auto'?T.trans:(ST.S[page.style].trans||'fade');return TRANS_XML[v]?v:'fade'}
+function transXML(page,T){return `<p:transition spd="med">${TRANS_XML[transName(page,T)]}</p:transition>`}
 const MORPH_TR=d=>`<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159"><p:transition xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" spd="slow" p14:dur="${Math.round(d*1000)}"><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="slow"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>`;
 const fillXML=(c,a=1)=>c?`<a:solidFill><a:srgbClr val="${hex(c)}">${a<1?`<a:alpha val="${Math.round(clampA(a)*100000)}"/>`:''}</a:srgbClr></a:solidFill>`:'<a:noFill/>';
 const clampA=a=>Math.max(0,Math.min(1,+a));
@@ -3961,7 +4100,7 @@ async function build({pages,themeFor,lang,template,title},onProgress=()=>{}){
   let core=await zip.file('docProps/core.xml').async('string');core=core.replace(/<dc:title>[^<]*<\/dc:title>|<dc:title\/>/,'').replace('</cp:coreProperties>',`<dc:title>${esc(title||'IMX')}</dc:title></cp:coreProperties>`);zip.file('docProps/core.xml',core);
   onProgress({slide:pages.length,total:pages.length,frac:1,mode,packing:true});
   return {blob:await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'STORE'}),mode:needVideo?mode:'shapes'}}
-window.IMXExport={build,pickCodec};
+window.IMXExport={build,pickCodec,transName};
 })();
 </script>
 <script>
@@ -4036,9 +4175,9 @@ Object.assign(UI.en,{subtitle:'Subtitle',logo:'Logo (optional)',left:'Left text 
 Object.assign(UI.uz,{changeImg:'Rasmni almashtirish',imgVis:'Koʻrinishi',imgZoom:'Kattalashtirish',imgX:'Chap ↔ oʻng',imgY:'Yuqori ↕ past',imgReset:'Asl holiga qaytarish',badImg:'Bu rasmni ochib boʻlmadi'});
 Object.assign(UI.ru,{changeImg:'Заменить картинку',imgVis:'Видимость',imgZoom:'Увеличение',imgX:'Влево ↔ вправо',imgY:'Вверх ↕ вниз',imgReset:'Сбросить',badImg:'Не удалось открыть картинку'});
 Object.assign(UI.en,{changeImg:'Change picture',imgVis:'Visibility',imgZoom:'Zoom',imgX:'Left ↔ right',imgY:'Up ↕ down',imgReset:'Reset',badImg:'This picture could not be opened'});
-Object.assign(UI.uz,{moveTxt:'✥ Matn joyini oʻzgartirish',moveDone:'✓ Tayyor',resetBox:'Joyini tiklash',addImg:'+ Rasm yoki video',headPt:'Sarlavha oʻlchami (pt)',bodyPt:'Matn oʻlchami (pt)',fitTxt:'Matn joyiga sigʻmasa',fitYes:'Avtomatik kichraytirish',fitNo:'Oʻlchamni saqlash',bigVideo:'Video juda katta (150 MB dan oshmasin)'});
-Object.assign(UI.ru,{moveTxt:'✥ Двигать текст',moveDone:'✓ Готово',resetBox:'Сбросить положение',addImg:'+ Фото или видео',headPt:'Размер заголовка (pt)',bodyPt:'Размер текста (pt)',fitTxt:'Если текст не помещается',fitYes:'Уменьшать автоматически',fitNo:'Сохранять размер',bigVideo:'Видео слишком большое (не более 150 МБ)'});
-Object.assign(UI.en,{moveTxt:'✥ Move text',moveDone:'✓ Done',resetBox:'Reset positions',addImg:'+ Picture or video',headPt:'Heading size (pt)',bodyPt:'Text size (pt)',fitTxt:'If text does not fit',fitYes:'Shrink automatically',fitNo:'Keep the size',bigVideo:'The video is too big (150 MB max)'});
+Object.assign(UI.uz,{year:'Yil yoki belgi',center:'Markazdagi mavzu',eyebrow:'Ustki yozuv',num:'Katta raqam',cols:'Ustunlar',quote:'Yakuniy jumla',head1:'1-ustun nomi',head2:'2-ustun nomi',rows:'Qatorlar',a:'Nomi',b:'Izoh',trans:'Sahifa o\'tishi',tr_auto:'Uslubning o\'zi tanlaydi',tr_fade:'Paydo bo\'lish',tr_push:'Surish',tr_wipe:'Supurish',tr_split:'O\'rtadan ochilish',tr_cover:'Ustiga yopish',tr_zoom:'Kattalashish',moveTxt:'✥ Matn joyini oʻzgartirish',moveDone:'✓ Tayyor',resetBox:'Joyini tiklash',addImg:'+ Rasm yoki video',headPt:'Sarlavha oʻlchami (pt)',bodyPt:'Matn oʻlchami (pt)',fitTxt:'Matn joyiga sigʻmasa',fitYes:'Avtomatik kichraytirish',fitNo:'Oʻlchamni saqlash',bigVideo:'Video juda katta (150 MB dan oshmasin)'});
+Object.assign(UI.ru,{year:'Год или метка',center:'Тема в центре',eyebrow:'Надзаголовок',num:'Большая цифра',cols:'Колонки',quote:'Итоговая фраза',head1:'Название 1-й колонки',head2:'Название 2-й колонки',rows:'Строки',a:'Название',b:'Пояснение',trans:'Переход между страницами',tr_auto:'Свой у каждого стиля',tr_fade:'Выцветание',tr_push:'Сдвиг',tr_wipe:'Стирание',tr_split:'Раскрытие',tr_cover:'Наплыв',tr_zoom:'Увеличение',moveTxt:'✥ Двигать текст',moveDone:'✓ Готово',resetBox:'Сбросить положение',addImg:'+ Фото или видео',headPt:'Размер заголовка (pt)',bodyPt:'Размер текста (pt)',fitTxt:'Если текст не помещается',fitYes:'Уменьшать автоматически',fitNo:'Сохранять размер',bigVideo:'Видео слишком большое (не более 150 МБ)'});
+Object.assign(UI.en,{year:'Year or label',center:'Topic in the middle',eyebrow:'Small line above',num:'Big numeral',cols:'Columns',quote:'Closing line',head1:'Column 1 name',head2:'Column 2 name',rows:'Rows',a:'Name',b:'Note',trans:'Page transition',tr_auto:'Each style\'s own',tr_fade:'Fade',tr_push:'Push',tr_wipe:'Wipe',tr_split:'Split',tr_cover:'Cover',tr_zoom:'Zoom',moveTxt:'✥ Move text',moveDone:'✓ Done',resetBox:'Reset positions',addImg:'+ Picture or video',headPt:'Heading size (pt)',bodyPt:'Text size (pt)',fitTxt:'If text does not fit',fitYes:'Shrink automatically',fitNo:'Keep the size',bigVideo:'The video is too big (150 MB max)'});
 Object.assign(UI.uz,{vidMode:'Videolar PowerPoint\'da',vidGif:'GIF — doim oʻzi takrorlanadi',vidVideo:'Video — yuqori sifat'});
 Object.assign(UI.ru,{vidMode:'Видео в PowerPoint',vidGif:'GIF — всегда повторяется само',vidVideo:'Видео — высокое качество'});
 Object.assign(UI.en,{vidMode:'Videos in PowerPoint',vidGif:'GIF — always loops by itself',vidVideo:'Video — high quality'});
@@ -4049,7 +4188,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>Math.random().toString(36).slice(2,9);
-function blank(){return{v:2,lang:'uz',title:'',theme:{preset:'navy',...ST.THEMES.navy,name:undefined,headFont:'Georgia',bodyFont:'Calibri',size:'M',headPt:38,bodyPt:16,fit:'yes',videoMode:'gif',effect:'rise',speed:'normal',bgImg:'',bgVis:35},pages:[],images:{}}}
+function blank(){return{v:2,lang:'uz',title:'',theme:{preset:'navy',...ST.THEMES.navy,name:undefined,headFont:'Georgia',bodyFont:'Calibri',size:'M',headPt:38,bodyPt:16,fit:'yes',videoMode:'gif',effect:'rise',speed:'normal',trans:'auto',bgImg:'',bgVis:35},pages:[],images:{}}}
 let S=blank(),sel='theme',tab='content';
 
 /* pictures: stored as data URLs in the project, kept as Image objects for drawing */
@@ -4107,6 +4246,7 @@ function draw(){const p=curPage()||S.pages[0];if(!p){ctx.save();ctx.fillStyle='#
   /* while moving text on a Morph page, show the chosen slide of that page */
   if(boxMode&&st.kind==='morph'){try{tt=IMXMorph.timeOfSlide(p.style,p.f,themeFor(p),boxSlideOf(p))}catch(_){}}
   try{ST.render(ctx,p.style,p.f,tt,themeFor(p))}catch(e){console.error(e)}
+  if(typeof drawTrans==='function')drawTrans(p);
   $('tbar').style.width=(Math.min(1,tt/dur)*100)+'%'}
 (function loop(){draw();if(typeof syncOverlay==='function')syncOverlay();requestAnimationFrame(loop)})();
 function replay(){hold=false;focusItem=null;t0=performance.now()}
@@ -4184,7 +4324,19 @@ function act(id,a){const i=S.pages.findIndex(p=>p.id===id);if(i<0)return;
   if(a==='del'){if(armDel!==id){armDel=id;toast(t('delConfirm'));setTimeout(()=>{if(armDel===id)armDel=null},3000);return}
     armDel=null;S.pages.splice(i,1);if(sel===id)sel=S.pages[Math.min(i,S.pages.length-1)]?.id||'theme'}
   changed();renderList();renderSide();replay()}
-function select(id){sel=id;renderList();renderSide();replay()}
+/* when another page is chosen, the old frame leaves with the new page's transition, as in PowerPoint */
+var prevShot=null,trStart=0;
+function select(id){const was=sel;if(was!==id&&curPage()&&S.pages.some(p=>p.id===id)){try{prevShot=prevShot||document.createElement('canvas');prevShot.width=1600;prevShot.height=900;prevShot.getContext('2d').drawImage(cv,0,0);trStart=performance.now()}catch(_){prevShot=null}}
+  sel=id;renderList();renderSide();replay()}
+function drawTrans(p){if(!prevShot||!trStart)return;const k=(performance.now()-trStart)/700;if(k>=1){trStart=0;return}
+  let kind='fade';try{kind=IMXExport.transName(p,themeFor(p))}catch(_){}const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,W=1600,H=900;ctx.save();
+  if(kind==='fade'){ctx.globalAlpha=1-e;ctx.drawImage(prevShot,0,0)}
+  else if(kind==='push'){ctx.beginPath();ctx.rect(0,0,W*(1-e),H);ctx.clip();ctx.drawImage(prevShot,-W*e,0)}
+  else if(kind==='wipe'){ctx.beginPath();ctx.rect(W*e,0,W,H);ctx.clip();ctx.drawImage(prevShot,0,0)}
+  else if(kind==='split'){ctx.beginPath();ctx.rect(0,0,W/2*(1-e),H);ctx.rect(W/2+W/2*e,0,W/2,H);ctx.clip();ctx.drawImage(prevShot,0,0)}
+  else if(kind==='cover'){ctx.beginPath();ctx.rect(0,0,W*(1-e),H);ctx.clip();ctx.drawImage(prevShot,0,0)}
+  else if(kind==='zoom'){ctx.globalAlpha=1-e;ctx.translate(800,450);ctx.scale(1+e*.6,1+e*.6);ctx.drawImage(prevShot,-800,-450)}
+  ctx.restore()}
 $('designBtn').onclick=()=>select('theme');
 
 /* ---------- right panel ---------- */
@@ -4256,7 +4408,8 @@ function themeForm(root,o,page){
     <datalist id="ptList">${[8,9,10,11,12,14,16,18,20,22,24,26,28,32,36,40,44,48,54,60,66,72,80,88,96,110,128,160,200,250,300,400,500].map(v=>`<option value="${v}">`).join('')}</datalist></div>`;
   h+=`<div class="group"><b>${esc(t('anim'))}</b><div class="row2">
     <label class="f"><span>${esc(t('effect'))}</span><select data-k="effect">${dflt}${ST.EFFECTS.map(e=>opt(e,t('e_'+e),o.effect)).join('')}</select></label>
-    <label class="f"><span>${esc(t('speed'))}</span><select data-k="speed">${dflt}${['slow','normal','fast'].map(s=>opt(s,t(s),o.speed)).join('')}</select></label></div></div>`;
+    <label class="f"><span>${esc(t('speed'))}</span><select data-k="speed">${dflt}${['slow','normal','fast'].map(s=>opt(s,t(s),o.speed)).join('')}</select></label></div>
+    <label class="f"><span>${esc(t('trans'))}</span><select data-k="trans">${dflt}${['auto','fade','push','wipe','split','cover','zoom'].map(s=>opt(s,t('tr_'+s),o.trans||(page?'':'auto'))).join('')}</select></label></div>`;
   h+=`<div class="group"><b>${esc(t('bgImage'))}</b><div class="media" id="bgPick"></div>
     <label class="f"><span>${esc(t('vis'))} <output id="visOut"></output></span><input type="range" min="0" max="100" id="vis"></label></div>`;
   root.insertAdjacentHTML('beforeend',h);
