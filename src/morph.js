@@ -289,6 +289,7 @@ ST.THEMES.corporate={name:'Corporate Green',bg:'#0b2a24',accent:'#2fb784',text:'
 ST.THEMES.light={name:'Clean Light',bg:'#1d3a8a',accent:'#2f6fe4',text:'#eef2ff'};
 const DEF={bg:'#16264a',accent:'#d9b25f',text:'#ece6d8'};
 ORDER.forEach(id=>{ST.S[id]={...M[id],id,kind:'morph',dur:0,durFor:f=>durOf(id,f,DEF),slots:()=>[],draw(){}};ST.ORDER.push(id)});
+ST.ORDER.sort((a,b)=>ST.S[a].n-ST.S[b].n);
 const baseRender=ST.render;
 ST.render=function(ctx,id,f,t,T,o){if(ST.S[id]&&ST.S[id].kind==='morph'){ctx.save();render(ctx,id,f,t,T);ctx.restore();return}return baseRender(ctx,id,f,t,T,o)};
 

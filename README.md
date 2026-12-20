@@ -16,6 +16,10 @@ IMX builds animated presentations in the browser and saves them as **PowerPoint 
 
 **Text size:** Design → *Heading size (pt)* and *Text size (pt)* take any number from 6 to 4000 (the largest size PowerPoint allows). *If text does not fit* chooses between shrinking it to fit its box or keeping the exact size. Each page can have its own sizes in the *Look* tab.
 
+**Styles 34–41** (from the "Ilk qadam" deck): Timeline, Big Number & List, Arrow Steps, Section Number, Hub & Spokes, Two Columns, Numbered Cards, Table. Each has its own entrance animation, a quiet loop at the end, and its own page transition. The new theme **Teal & Gold** matches that deck.
+
+**Page transitions:** *Page transition* in the design panel (or a page's own settings) picks Fade, Push, Wipe, Split, Cover or Zoom; *Each style's own* uses the style's default. The preview plays it when you switch pages, and the PowerPoint file uses it.
+
 **Moving text:** press **✥ Move text** above the preview. Every text box of the page shows as a dashed frame: drag it to move it, drag its yellow corner to make it bigger or smaller. A bigger box lets big text stay big when *Shrink automatically* is on. **Reset positions** puts the page's boxes back. The PowerPoint file uses the same positions. On the Morph templates (24–33) the ◀ ▶ buttons choose which slide of the page you are editing; a text box that stays in one place across several slides moves on all of them together.
 
 **Save** keeps a `.imx.json` project you can **Open** later to keep editing.
